@@ -1,13 +1,15 @@
+import { Prisma } from 'generated/prisma';
+import { DocumentsController } from './documents.controller';
 import { DocumentsService } from './documents.service';
-/*
-https://docs.nestjs.com/modules
-*/
+
 
 import { Module } from '@nestjs/common';
+import { PrismaService } from 'prisma/prisma.service';
+import { CloudinaryService } from 'src/storage/cloudinary.service';
 
 @Module({
-  imports: [],
-  controllers: [],
-  providers: [DocumentsService],
+  exports: [DocumentsService],
+  controllers: [DocumentsController],
+  providers: [DocumentsService, PrismaService, CloudinaryService],
 })
 export class DocumentsModule {}

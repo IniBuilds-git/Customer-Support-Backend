@@ -1,0 +1,104 @@
+
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  emailVerified Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  business      Business?
+  otps          Otp[]
+  channels      Channel[]
+  
+  @@map("users")
+}
+
+model Business {
+  id              String   @id @default(uuid())
+  businessName    String
+  businessAddress String
+  industry        String
+  employeeCount   String
+  monthlyQueries  String
+  userId          String   @unique
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  shopifyAccessToken   String?
+  shopifyStoreUrl      String?
+  shopifyStoreName     String?
+  isShopifyConnected   Boolean @default(false)
+  shopifyConnectedAt   DateTime?
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents       Document[]
+  
+  @@map("businesses")
+}
+
+model Otp {
+  id        String   @id @default(uuid())
+  userId    String
+  code      String
+  type      String   // EMAIL_VERIFICATION, PASSWORD_RESET
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, type, used])
+  @@map("otps")
+}
+
+model Document {
+  id          String   @id @default(uuid())
+  filename    String
+  originalName String
+  fileSize    Int
+  mimeType    String
+  filePath    String?  
+  s3Key       String?  
+  isProcessed Boolean  @default(false)
+  cloudinaryPublicId String?
+  cloudinaryUrl   String?
+  cloudinaryResourceType String?
+  cloudinaryFormat String?
+  cloudinaryBytes  Int?
+
+  
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("documents")
+}
+
+model Channel {
+  id        String   @id @default(uuid())
+  name      String
+  type      String   
+  config    Json
+  isActive  Boolean  @default(true)
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@map("channels")
+}
